@@ -7,4 +7,4 @@ venv/
 .idea/
 .env
 db.sqlite3
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+"@ | Out-File -FilePath .gitignore -Encoding utf8staticfiles/

@@ -54,81 +54,56 @@
     font-size: 17px;
 }
 
-.banner-imagen {
+.banner-video-contenedor {
     position: relative;
     width: 45%;
-    min-height: 430px;
+    height: 430px;
     border: 1px solid var(--borde);
     border-radius: 220px 220px 28px 28px;
+    overflow: hidden;
     box-shadow: var(--shadow-md);
     background:
         url('../images/heroPrincipal.jpg') center/cover no-repeat,
         linear-gradient(150deg, var(--amarillo-claro), var(--verde-salvia));
 }
 
-/* BOTÓN QUE ABRE EL VIDEO */
-
-.boton-video {
-    position: absolute;
-    left: 20px;
-    bottom: 20px;
-    padding: 12px 22px;
-    background-color: var(--verde);
-    color: var(--blanco);
-    border: none;
-    border-radius: 30px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-.boton-video i {
-    margin-right: 6px;
-    color: var(--amarillo);
-}
-
-.boton-video:hover {
-    background-color: var(--verde-oscuro);
-    transform: scale(1.04);
-}
-
-/* ========================================
-   VENTANA DEL VIDEO
-======================================== */
-
-.ventana-video {
-    width: 90%;
-    max-width: 900px;
-    margin: auto;
-    padding: 12px;
-    background-color: var(--verde-oscuro);
-    border: none;
-    border-radius: 22px;
-}
-
-.ventana-video::backdrop {
-    background-color: var(--fondo-ventana);
-}
-
-.ventana-video video {
-    display: block;
+.hero-video {
     width: 100%;
-    border-radius: 12px;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
-.boton-cerrar {
-    display: block;
-    margin: 0 0 10px auto;
-    padding: 6px 16px;
-    background-color: var(--amarillo);
-    color: var(--verde-oscuro);
-    border: none;
-    border-radius: 30px;
-    font-family: inherit;
-    font-weight: 800;
+.hero-video-controles {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+}
+
+.boton-control-video {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(31, 43, 35, 0.72);
+    backdrop-filter: blur(8px);
+    color: #FAF6EE;
+    border: 1px solid rgba(250, 246, 238, 0.25);
+    border-radius: 999px;
+    font-size: 14px;
     cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.boton-control-video:hover {
+    background-color: var(--verde);
+    color: var(--amarillo);
+    transform: scale(1.06);
 }
 
 /* ========================================
@@ -163,7 +138,148 @@
 }
 
 /* ========================================
-   SECCIÓN DE CIENCIA
+   VISOR 360° / 3D EN PRODUCTOS DESTACADOS
+======================================== */
+
+.visor-3d-contenedor,
+.visor-360-escena {
+    position: relative;
+    height: 230px;
+    background: radial-gradient(circle at 50% 42%, rgba(250, 246, 238, 0.92) 0%, var(--amarillo-claro) 100%);
+    overflow: hidden;
+}
+
+.tarjeta-producto:nth-child(4n+2) .visor-3d-contenedor,
+.tarjeta-producto:nth-child(4n+2) .visor-360-escena,
+.tarjeta-producto:nth-child(4n+3) .visor-3d-contenedor,
+.tarjeta-producto:nth-child(4n+3) .visor-360-escena {
+    background: radial-gradient(circle at 50% 42%, rgba(250, 246, 238, 0.92) 0%, var(--verde-claro) 100%);
+}
+
+.tarjeta-producto:nth-child(4n+4) .visor-3d-contenedor,
+.tarjeta-producto:nth-child(4n+4) .visor-360-escena {
+    background: radial-gradient(circle at 50% 42%, rgba(250, 246, 238, 0.92) 0%, var(--durazno) 100%);
+}
+
+.producto-model-viewer {
+    width: 100%;
+    height: 100%;
+    display: block;
+    --poster-color: transparent;
+}
+
+.visor-360-escena {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px 28px;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+}
+
+.visor-360-escena.arrastrando {
+    cursor: grabbing;
+}
+
+.visor-360-objeto {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.visor-360-escena.arrastrando .visor-360-objeto {
+    transition: none;
+}
+
+.visor-360-objeto img {
+    max-width: 88%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgba(31, 43, 35, 0.14));
+}
+
+.visor-360-sombra {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    z-index: 1;
+    width: 54%;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(31, 43, 35, 0.24) 0%, rgba(31, 43, 35, 0) 72%);
+    transform: translateX(-50%);
+    opacity: 0.75;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.visor-360-escena.arrastrando .visor-360-sombra {
+    transition: none;
+}
+
+.badge-360 {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(31, 43, 35, 0.78);
+    backdrop-filter: blur(6px);
+    color: #FAF6EE;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+}
+
+.badge-360 i {
+    color: var(--amarillo);
+    font-size: 11px;
+}
+
+.enlace-detalle-360 {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(250, 246, 238, 0.9);
+    color: var(--verde-oscuro);
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    opacity: 0.92;
+    transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.enlace-detalle-360:hover {
+    background-color: var(--amarillo);
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   SECCIÓN DE CIENCIA (CARRUSEL SWIPER)
 ======================================== */
 
 .seccion-ciencia {
@@ -172,15 +288,59 @@
     gap: 60px;
 }
 
-.imagen-ciencia {
+.carrusel-ciencia {
     width: 50%;
-    min-height: 380px;
+    height: 380px;
     border-radius: var(--radius-md);
     border: 1px solid var(--borde);
     box-shadow: var(--shadow-md);
-    background:
-        url('../images/laboratorio.jpg') center/cover no-repeat,
-        linear-gradient(140deg, var(--amarillo-claro), var(--verde-salvia));
+    overflow: hidden;
+    background: linear-gradient(140deg, var(--amarillo-claro), var(--verde-salvia));
+}
+
+.carrusel-ciencia .swiper-slide {
+    width: 100%;
+    height: 100%;
+}
+
+.carrusel-ciencia .swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.carrusel-ciencia .swiper-button-prev,
+.carrusel-ciencia .swiper-button-next {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgba(31, 43, 35, 0.65);
+    backdrop-filter: blur(4px);
+    color: #FAF6EE;
+    transition: background-color 0.2s ease;
+}
+
+.carrusel-ciencia .swiper-button-prev:hover,
+.carrusel-ciencia .swiper-button-next:hover {
+    background-color: var(--verde);
+    color: var(--amarillo);
+}
+
+.carrusel-ciencia .swiper-button-prev::after,
+.carrusel-ciencia .swiper-button-next::after {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.carrusel-ciencia .swiper-pagination-bullet {
+    background-color: #FAF6EE;
+    opacity: 0.55;
+}
+
+.carrusel-ciencia .swiper-pagination-bullet-active {
+    background-color: var(--amarillo);
+    opacity: 1;
 }
 
 .texto-ciencia {
@@ -224,27 +384,30 @@
 
 .fotos-fundadoras {
     width: 50%;
-    display: flex;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    align-items: center;
 }
 
 .foto-fundadora {
-    flex: 1;
-    min-height: 320px;
-    border-radius: 22px;
+    margin: 0;
+    height: 340px;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid rgba(250, 246, 238, 0.18);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    background: linear-gradient(140deg, var(--amarillo-claro), var(--verde-salvia));
 }
 
-.foto-sindy {
-    background:
-        url('../images/fundadoraSindy.jpg') center/cover no-repeat,
-        linear-gradient(140deg, var(--amarillo-claro), var(--verde-salvia));
-}
-
-.foto-carolina {
-    margin-top: 35px;
-    background:
-        url('../images/fundadoraCarolina.jpg') center/cover no-repeat,
-        linear-gradient(140deg, var(--amarillo-claro), var(--verde-salvia));
+.foto-fundadora img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
 }
 
 /* ========================================
@@ -328,8 +491,16 @@
         gap: 30px;
     }
 
-    .banner-imagen {
-        min-height: 340px;
+    .banner-video-contenedor {
+        height: 340px;
+    }
+
+    .carrusel-ciencia {
+        height: 310px;
+    }
+
+    .foto-fundadora {
+        height: 270px;
     }
 
     .seccion-atributos {
@@ -361,16 +532,16 @@
     }
 
     .banner-contenido,
-    .banner-imagen,
-    .imagen-ciencia,
+    .banner-video-contenedor,
+    .carrusel-ciencia,
     .texto-ciencia,
     .texto-fundadoras,
     .fotos-fundadoras {
         width: 100%;
     }
 
-    .banner-imagen {
-        min-height: 300px;
+    .banner-video-contenedor {
+        height: 300px;
         border-radius: 150px 150px 22px 22px;
     }
 
@@ -380,8 +551,8 @@
         font-size: 15px;
     }
 
-    .imagen-ciencia {
-        min-height: 240px;
+    .carrusel-ciencia {
+        height: 250px;
     }
 
     .seccion-fundadoras,
@@ -391,7 +562,8 @@
     }
 
     .foto-fundadora {
-        min-height: 200px;
+        height: auto;
+        aspect-ratio: 4 / 5;
     }
 
     .lista-colaboradores {

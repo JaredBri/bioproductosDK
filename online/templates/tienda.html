@@ -45,7 +45,7 @@
             <div class="tarjeta-producto">
                 <a href="{% url 'detalleProducto' producto.id %}" class="imagen-producto">
                     {% if producto.imagen %}
-                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy">
+                    <img src="{% static 'images/' %}{{ producto.imagen.name }}" onerror="this.onerror=null;this.src='{{ producto.imagen.url }}';" alt="{{ producto.nombre }}" loading="lazy">
                     {% else %}
                     <span class="imagen-producto-vacia"><i class="fas fa-leaf" aria-hidden="true"></i></span>
                     {% endif %}

@@ -4,7 +4,8 @@
 {% block title %}Inicio | BioProductos DK{% endblock %}
 
 {% block links %}
-<link rel="stylesheet" href="{% static 'css/index.css' %}?v=5">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link rel="stylesheet" href="{% static 'css/index.css' %}?v=8">
 {% endblock %}
 
 {% block content %}
@@ -27,21 +28,42 @@
             </div>
         </div>
 
-        <!-- La foto se pone desde index.css (heroPrincipal.jpg) -->
-        <div class="banner-imagen">
-            <button class="boton-video" onclick="document.getElementById('ventanaVideo').showModal()">
-                <i class="fas fa-play"></i> Ver video
-            </button>
+        <!-- Video de presentación moderno en el Hero -->
+        <div class="banner-video-contenedor">
+            <video
+                id="heroVideo"
+                class="hero-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                poster="{% static 'images/heroPrincipal.jpg' %}"
+            >
+                <source src="/media/Video_1.mp4" type="video/mp4">
+                <source src="{% static 'images/Video_1.mp4' %}" type="video/mp4">
+            </video>
+            <div class="hero-video-controles">
+                <button
+                    type="button"
+                    id="btnToggleAudio"
+                    class="boton-control-video"
+                    aria-label="Activar audio del video"
+                    title="Activar audio"
+                >
+                    <i class="fas fa-volume-mute" aria-hidden="true"></i>
+                </button>
+                <button
+                    type="button"
+                    id="btnFullscreenVideo"
+                    class="boton-control-video"
+                    aria-label="Ver video en pantalla completa"
+                    title="Pantalla completa"
+                >
+                    <i class="fas fa-expand" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
     </section>
-
-    <!-- VENTANA DEL VIDEO -->
-    <dialog id="ventanaVideo" class="ventana-video" onclose="this.querySelector('video').pause()">
-        <form method="dialog">
-            <button class="boton-cerrar">Cerrar ✕</button>
-        </form>
-        <video controls src="{% static 'images/videoPresentacion.mp4' %}"></video>
-    </dialog>
 
     <!-- ATRIBUTOS -->
     <section class="seccion-atributos">
@@ -88,13 +110,72 @@
         <div class="grilla-productos">
             {% for producto in productosDestacados %}
             <div class="tarjeta-producto">
+                {% if producto.modelo_glb_static %}
+                <div class="visor-3d-contenedor">
+                    <span class="badge-360"><i class="fas fa-cube" aria-hidden="true"></i> Vista 3D</span>
+                    <model-viewer
+                        src="{% static producto.modelo_glb_static %}"
+                        alt="{{ producto.nombre }}"
+                        camera-controls
+                        auto-rotate
+                        rotation-per-second="25deg"
+                        shadow-intensity="1"
+                        ar-modes="webxr scene-viewer quick-look"
+                        style="width: 100%; height: 100%;"
+                        class="producto-model-viewer"
+                    ></model-viewer>
+                </div>
+                {% elif producto.modelo_3d %}
+                <div class="visor-3d-contenedor">
+                    <span class="badge-360"><i class="fas fa-cube" aria-hidden="true"></i> Vista 3D</span>
+                    <model-viewer
+                        src="{{ producto.modelo_3d.url }}"
+                        alt="{{ producto.nombre }}"
+                        camera-controls
+                        auto-rotate
+                        rotation-per-second="25deg"
+                        shadow-intensity="1"
+                        ar-modes="webxr scene-viewer quick-look"
+                        style="width: 100%; height: 100%;"
+                        class="producto-model-viewer"
+                    ></model-viewer>
+                </div>
+                {% elif producto.imagen and '.glb' in producto.imagen.url|lower or producto.imagen and '.gltf' in producto.imagen.url|lower %}
+                <div class="visor-3d-contenedor">
+                    <span class="badge-360"><i class="fas fa-cube" aria-hidden="true"></i> Vista 3D</span>
+                    <model-viewer
+                        src="{{ producto.imagen.url }}"
+                        alt="{{ producto.nombre }}"
+                        camera-controls
+                        auto-rotate
+                        rotation-per-second="25deg"
+                        shadow-intensity="1"
+                        ar-modes="webxr scene-viewer quick-look"
+                        style="width: 100%; height: 100%;"
+                        class="producto-model-viewer"
+                    ></model-viewer>
+                </div>
+                {% elif producto.imagen %}
+                <div
+                    class="visor-360-escena"
+                    data-visor-360
+                    data-href="{% url 'detalleProducto' producto.id %}"
+                    {% if producto.frames_360 %}data-frames="{{ producto.frames_360 }}"{% endif %}
+                >
+                    <span class="badge-360"><i class="fas fa-sync-alt" aria-hidden="true"></i> Arrastra 360°</span>
+                    <div class="visor-360-objeto">
+                        <img src="{% static 'images/' %}{{ producto.imagen.name }}" onerror="this.onerror=null;this.src='{{ producto.imagen.url }}';" alt="{{ producto.nombre }}" loading="lazy" draggable="false">
+                    </div>
+                    <div class="visor-360-sombra" aria-hidden="true"></div>
+                    <a href="{% url 'detalleProducto' producto.id %}" class="enlace-detalle-360" aria-label="Ver detalle de {{ producto.nombre }}">
+                        Ver detalle <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+                {% else %}
                 <a href="{% url 'detalleProducto' producto.id %}" class="imagen-producto">
-                    {% if producto.imagen %}
-                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy">
-                    {% else %}
                     <span class="imagen-producto-vacia"><i class="fas fa-leaf" aria-hidden="true"></i></span>
-                    {% endif %}
                 </a>
+                {% endif %}
                 <div class="datos-producto">
                     <p class="marca-producto">{{ producto.marca }}</p>
                     <h3><a href="{% url 'detalleProducto' producto.id %}">{{ producto.nombre }}</a></h3>
@@ -127,8 +208,37 @@
 
     <!-- CIENCIA -->
     <section class="seccion-ciencia">
-        <!-- La foto se pone desde index.css (laboratorio.jpg) -->
-        <div class="imagen-ciencia"></div>
+        <div class="carrusel-ciencia swiper" aria-label="Galería de laboratorio y ciencia">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <img
+                        src="{% static 'images/ciencia/ciencia1.jpg' %}"
+                        onerror="this.onerror=null;this.src='{% static 'images/laboratorio.jpg' %}';"
+                        alt="Investigación en laboratorio de BioProductos DK"
+                        loading="lazy"
+                    >
+                </div>
+                <div class="swiper-slide">
+                    <img
+                        src="{% static 'images/ciencia/ciencia2.jpg' %}"
+                        onerror="this.onerror=null;this.src='{% static 'images/nanotecnologia.jpg' %}';"
+                        alt="Nanotecnología verde aplicada a residuos orgánicos"
+                        loading="lazy"
+                    >
+                </div>
+                <div class="swiper-slide">
+                    <img
+                        src="{% static 'images/ciencia/ciencia3.jpg' %}"
+                        onerror="this.onerror=null;this.src='{% static 'images/economiaCircular.jpg' %}';"
+                        alt="Economía circular y valorización biotecnológica"
+                        loading="lazy"
+                    >
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+            <button type="button" class="swiper-button-prev" aria-label="Imagen anterior"></button>
+            <button type="button" class="swiper-button-next" aria-label="Imagen siguiente"></button>
+        </div>
 
         <div class="texto-ciencia">
             <p class="antetitulo">Ciencia</p>
@@ -158,10 +268,13 @@
             </div>
         </div>
 
-        <!-- Las fotos se ponen desde index.css (fundadoraSindy.jpg y fundadoraCarolina.jpg) -->
         <div class="fotos-fundadoras">
-            <div class="foto-fundadora foto-sindy"></div>
-            <div class="foto-fundadora foto-carolina"></div>
+            <figure class="foto-fundadora">
+                <img src="{% static 'images/fundadoraSindy.jpg' %}" alt="Sindy Devis, cofundadora de BioProductos DK" loading="lazy">
+            </figure>
+            <figure class="foto-fundadora">
+                <img src="{% static 'images/fundadoraCarolina.jpg' %}" alt="Carolina Klagges, cofundadora de BioProductos DK" loading="lazy">
+            </figure>
         </div>
     </section>
 
@@ -201,4 +314,178 @@
 
 </div>
 
+{% endblock %}
+
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script>
+    (function () {
+        /* 1. Controles del video en Hero */
+        var heroVideo = document.getElementById('heroVideo');
+        var btnAudio = document.getElementById('btnToggleAudio');
+        var btnFullscreen = document.getElementById('btnFullscreenVideo');
+
+        if (heroVideo && btnAudio) {
+            btnAudio.addEventListener('click', function () {
+                heroVideo.muted = !heroVideo.muted;
+                var icon = btnAudio.querySelector('i');
+                if (heroVideo.muted) {
+                    icon.className = 'fas fa-volume-mute';
+                    btnAudio.setAttribute('aria-label', 'Activar audio del video');
+                    btnAudio.title = 'Activar audio';
+                } else {
+                    icon.className = 'fas fa-volume-up';
+                    btnAudio.setAttribute('aria-label', 'Silenciar audio del video');
+                    btnAudio.title = 'Silenciar audio';
+                }
+            });
+        }
+
+        if (heroVideo && btnFullscreen) {
+            btnFullscreen.addEventListener('click', function () {
+                if (heroVideo.requestFullscreen) {
+                    heroVideo.requestFullscreen();
+                } else if (heroVideo.webkitRequestFullscreen) {
+                    heroVideo.webkitRequestFullscreen();
+                } else if (heroVideo.webkitEnterFullscreen) {
+                    heroVideo.webkitEnterFullscreen();
+                }
+            });
+        }
+
+        /* 2. Carrusel Swiper en sección Ciencia */
+        if (typeof Swiper !== 'undefined' && document.querySelector('.carrusel-ciencia')) {
+            new Swiper('.carrusel-ciencia', {
+                loop: true,
+                effect: 'fade',
+                fadeEffect: { crossFade: true },
+                speed: 700,
+                autoplay: {
+                    delay: 3500,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                },
+                pagination: {
+                    el: '.carrusel-ciencia .swiper-pagination',
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: '.carrusel-ciencia .swiper-button-next',
+                    prevEl: '.carrusel-ciencia .swiper-button-prev',
+                },
+            });
+        }
+
+        /* 3. Visor interactivo 360° / 3D para PNGs transparentes */
+        var visores = document.querySelectorAll('[data-visor-360]');
+        visores.forEach(function (escena) {
+            var objeto = escena.querySelector('.visor-360-objeto');
+            var img = objeto ? objeto.querySelector('img') : null;
+            var sombra = escena.querySelector('.visor-360-sombra');
+            if (!objeto || !img) return;
+
+            var framesAttr = escena.getAttribute('data-frames');
+            var frames = framesAttr
+                ? framesAttr.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
+                : [];
+
+            // Precargar frames si existen
+            frames.forEach(function (src) {
+                var preload = new Image();
+                preload.src = src;
+            });
+
+            var rotY = 0;
+            var frameIndex = 0;
+            var arrastrando = false;
+            var ultimoX = 0;
+            var acumuladoFrames = 0;
+            var distanciaTotal = 0;
+
+            function aplicarEstado(activo) {
+                if (frames.length > 1) {
+                    var idx = ((frameIndex % frames.length) + frames.length) % frames.length;
+                    if (img.getAttribute('src') !== frames[idx]) {
+                        img.setAttribute('src', frames[idx]);
+                    }
+                    var escala = activo ? 1.04 : 1;
+                    objeto.style.transform = 'scale(' + escala + ')';
+                    if (sombra) {
+                        sombra.style.transform = 'translateX(-50%) scale(' + (activo ? 1.05 : 1) + ')';
+                        sombra.style.opacity = activo ? '0.9' : '0.75';
+                    }
+                } else {
+                    var limitado = Math.max(-35, Math.min(35, rotY));
+                    var desplazamientoX = (limitado / 35) * 6;
+                    var escala = activo ? 1.05 : 1;
+                    objeto.style.transform =
+                        'perspective(900px) translateX(' + desplazamientoX.toFixed(1) + 'px) rotateY(' + limitado.toFixed(2) + 'deg) scale(' + escala + ')';
+                    if (sombra) {
+                        var sombraEscalaX = 1 - Math.abs(limitado) / 140;
+                        sombra.style.transform =
+                            'translateX(calc(-50% + ' + (desplazamientoX * 0.7).toFixed(1) + 'px)) scaleX(' + sombraEscalaX.toFixed(3) + ')';
+                        sombra.style.opacity = activo ? '0.95' : '0.75';
+                    }
+                }
+            }
+
+            escena.addEventListener('pointerdown', function (e) {
+                if (e.target.closest('.enlace-detalle-360')) return;
+                arrastrando = true;
+                ultimoX = e.clientX;
+                distanciaTotal = 0;
+                escena.classList.add('arrastrando');
+                if (escena.setPointerCapture) {
+                    escena.setPointerCapture(e.pointerId);
+                }
+                aplicarEstado(true);
+            });
+
+            escena.addEventListener('pointermove', function (e) {
+                if (!arrastrando) return;
+                var dx = e.clientX - ultimoX;
+                distanciaTotal += Math.abs(dx);
+                ultimoX = e.clientX;
+
+                if (frames.length > 1) {
+                    acumuladoFrames += dx;
+                    var pasoPx = 18;
+                    if (Math.abs(acumuladoFrames) >= pasoPx) {
+                        var pasos = Math.trunc(acumuladoFrames / pasoPx);
+                        frameIndex += pasos;
+                        acumuladoFrames -= pasos * pasoPx;
+                    }
+                } else {
+                    rotY = Math.max(-35, Math.min(35, rotY + dx * 0.35));
+                }
+
+                aplicarEstado(true);
+            });
+
+            function soltar(e) {
+                if (!arrastrando) return;
+                arrastrando = false;
+                escena.classList.remove('arrastrando');
+                if (escena.releasePointerCapture && e.pointerId !== undefined) {
+                    try { escena.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+
+                if (distanciaTotal < 6 && !e.target.closest('.enlace-detalle-360')) {
+                    var href = escena.getAttribute('data-href');
+                    if (href) window.location.href = href;
+                    return;
+                }
+
+                if (frames.length <= 1) {
+                    rotY = 0;
+                }
+                aplicarEstado(false);
+            }
+
+            escena.addEventListener('pointerup', soltar);
+            escena.addEventListener('pointercancel', soltar);
+        });
+    })();
+</script>
 {% endblock %}

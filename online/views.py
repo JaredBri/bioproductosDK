@@ -1,7 +1,11 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import slugify
 
 from .context_processors import obtener_carrito_activo
 from .forms import ContactoForm, LoginForm, PerfilForm, RegistroForm, UsuarioUpdateForm
@@ -37,7 +41,14 @@ def _fusionar_carrito_sesion(request, usuario):
 
 # NAVEGACIÓN
 def inicio(request):
-    productosDestacados = Producto.objects.filter(destacado=True)[:4]
+    productosDestacados = list(Producto.objects.filter(destacado=True)[:4])
+    carpeta_modelos = Path(settings.BASE_DIR) / 'online' / 'static' / 'models' / 'productos'
+    for producto in productosDestacados:
+        slug = slugify(producto.nombre)
+        if (carpeta_modelos / f'{slug}.glb').exists():
+            producto.modelo_glb_static = f'models/productos/{slug}.glb'
+        else:
+            producto.modelo_glb_static = None
     colaboradores = Colaboradores.objects.all()
     return render(request, "index.html", {
         'productosDestacados': productosDestacados,

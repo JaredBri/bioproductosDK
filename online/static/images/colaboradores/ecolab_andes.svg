@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72" width="260" height="72" role="img" aria-label="EcoLab Andes BioTech">
+  <rect width="260" height="72" rx="14" fill="none"/>
+  <g transform="translate(10, 10)">
+    <circle cx="26" cy="26" r="24" fill="#2D4A38"/>
+    <path d="M26 12c-7 6-10 13-10 19a10 10 0 0 0 20 0c0-6-3-13-10-19z" fill="#D5E0C8"/>
+    <path d="M26 17v21M26 27l6-5M26 32l-5-4" stroke="#2D4A38" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="38" cy="14" r="4" fill="#F2C94C"/>
+  </g>
+  <text x="72" y="34" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#1F2B23">EcoLab Andes</text>
+  <text x="72" y="52" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#2D4A38">BIOTECH CHILE</text>
+</svg>

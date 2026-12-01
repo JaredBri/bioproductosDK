@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand
 
-from online.models import Categoria, Producto
+from online.models import Categoria, Colaboradores, Producto
 
 
 PRODUCTOS_INICIALES = [
@@ -18,7 +18,7 @@ PRODUCTOS_INICIALES = [
         "stock": 25,
         "aroma": "Cítrico",
         "destacado": True,
-        "imagen": "detergentes_citrico_eucalipto.jpg",
+        "imagen": "detergente_citrico_transparente.png",
         "descripcion": (
             "Detergente líquido concentrado formulado con nanoemulsiones verdes y extractos "
             "cítricos obtenidos a partir de residuos agroindustriales. Limpia en profundidad "
@@ -51,7 +51,7 @@ PRODUCTOS_INICIALES = [
         "stock": 14,
         "aroma": "Cítrico y Eucalipto",
         "destacado": True,
-        "imagen": "detergentes_par.jpg",
+        "imagen": "detergentes_par_transparente.png",
         "descripcion": (
             "Pack de dos botellas de 1 L de detergente líquido biodegradable Bioclar en sus "
             "dos variedades: cítrico y eucalipto."
@@ -83,7 +83,7 @@ PRODUCTOS_INICIALES = [
         "stock": 18,
         "aroma": "Romero y Menta",
         "destacado": True,
-        "imagen": "shampoo_solido_biorenua.jpg",
+        "imagen": "shampoo_solido_transparente.png",
         "descripcion": (
             "Champú sólido vegano y libre de sulfatos agresivos, enriquecido con extractos "
             "botánicos de origen circular para fortalecer el cabello sin generar envases plásticos."
@@ -115,7 +115,7 @@ PRODUCTOS_INICIALES = [
         "stock": 12,
         "aroma": "Lavanda",
         "destacado": True,
-        "imagen": "sales_de_bano.jpg",
+        "imagen": "sales_de_bano_transparente.png",
         "descripcion": (
             "Sales de baño relajantes elaboradas con minerales naturales y aceites esenciales "
             "extraídos mediante procesos de bajo impacto ambiental."
@@ -140,11 +140,25 @@ PRODUCTOS_INICIALES = [
 ]
 
 
+COLABORADORES_INICIALES = [
+    {
+        "nombre_colaborador": "EcoLab Andes BioTech",
+        "descripcion": (
+            "Centro de investigación aplicada en biotecnología verde y "
+            "valorización de subproductos agroindustriales."
+        ),
+        "logo": "colaboradores/ecolab_andes.svg",
+        "enlace": "https://ecolabandes.cl",
+    },
+]
+
+
 class Command(BaseCommand):
-    help = "Carga categorías y productos iniciales usando las imágenes de recursos/imagenes_productos/."
+    help = "Carga categorías, productos iniciales y colaboradores usando archivos versionados en static/images/."
 
     def handle(self, *args, **options):
-        carpeta_imagenes = Path(settings.BASE_DIR) / "recursos" / "imagenes_productos"
+        carpeta_static = Path(settings.BASE_DIR) / "online" / "static" / "images" / "productos"
+        carpeta_recursos = Path(settings.BASE_DIR) / "recursos" / "imagenes_productos"
         creados = 0
         actualizados = 0
 
@@ -165,19 +179,43 @@ class Command(BaseCommand):
                 },
             )
 
-            ruta_imagen = carpeta_imagenes / item["imagen"]
-            if ruta_imagen.exists() and not producto.imagen:
-                with ruta_imagen.open("rb") as archivo:
-                    producto.imagen.save(item["imagen"], File(archivo), save=True)
+            ruta_imagen = carpeta_static / item["imagen"]
+            if not ruta_imagen.exists():
+                ruta_imagen = carpeta_recursos / item["imagen"]
+
+            nombre_relativo = f"productos/{item['imagen']}"
+            imagen_actual = producto.imagen.name if producto.imagen else ""
+            if ruta_imagen.exists() and (not imagen_actual or not imagen_actual.endswith(item["imagen"])):
+                destino_media = Path(settings.MEDIA_ROOT) / nombre_relativo
+                if not destino_media.exists():
+                    with ruta_imagen.open("rb") as archivo:
+                        producto.imagen.save(item["imagen"], File(archivo), save=True)
+                else:
+                    producto.imagen.name = nombre_relativo
+                    producto.save(update_fields=["imagen"])
 
             if creado:
                 creados += 1
             else:
                 actualizados += 1
 
+        colab_creados = 0
+        for colab in COLABORADORES_INICIALES:
+            _, c_creado = Colaboradores.objects.get_or_create(
+                nombre_colaborador=colab["nombre_colaborador"],
+                defaults={
+                    "descripcion": colab["descripcion"],
+                    "logo": colab["logo"],
+                    "enlace": colab["enlace"],
+                },
+            )
+            if c_creado:
+                colab_creados += 1
+
         self.stdout.write(
             self.style.SUCCESS(
-                f"Carga completada: {creados} productos creados, {actualizados} ya existían. "
-                f"Total en BD: {Producto.objects.count()}."
+                f"Carga completada: {creados} productos creados, {actualizados} ya existían "
+                f"(total productos: {Producto.objects.count()}); "
+                f"{colab_creados} colaboradores creados (total colaboradores: {Colaboradores.objects.count()})."
             )
         )

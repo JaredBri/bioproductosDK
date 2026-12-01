@@ -27,7 +27,7 @@
                 <article class="tarjeta item-carrito">
                     <a href="{% url 'detalleProducto' item.producto.id %}" class="imagen-item-carrito">
                         {% if item.producto.imagen %}
-                        <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}">
+                        <img src="{% static 'images/' %}{{ item.producto.imagen.name }}" onerror="this.onerror=null;this.src='{{ item.producto.imagen.url }}';" alt="{{ item.producto.nombre }}">
                         {% else %}
                         <span class="sin-imagen-carrito"><i class="fas fa-leaf"></i></span>
                         {% endif %}
