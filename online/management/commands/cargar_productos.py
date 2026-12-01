@@ -35,7 +35,7 @@ PRODUCTOS_INICIALES = [
         "stock": 20,
         "aroma": "Eucalipto",
         "destacado": False,
-        "imagen": "detergente_concentrado.jpg",
+        "imagen": "detergente_eucalipto_transparente.png",
         "descripcion": (
             "Fórmula biodegradable de alto rendimiento con aceite esencial de eucalipto "
             "y activos antimicrobianos de origen vegetal. Ideal para ropa blanca y de color."
@@ -67,7 +67,7 @@ PRODUCTOS_INICIALES = [
         "stock": 8,
         "aroma": "Natural",
         "destacado": False,
-        "imagen": "pack_detergentes.jpg",
+        "imagen": "pack_detergentes_transparente.png",
         "descripcion": (
             "Pack ahorro pensado para el hogar o comercios: cuatro formatos de detergente "
             "concentrado biodegradable con activos vegetales."
@@ -99,7 +99,7 @@ PRODUCTOS_INICIALES = [
         "stock": 15,
         "aroma": "Herbal",
         "destacado": False,
-        "imagen": "shampoo_solido_verde.jpg",
+        "imagen": "shampoo_verde_transparente.png",
         "descripcion": (
             "Barra capilar biodegradable con extractos vegetales y aceites esenciales que "
             "equilibran el cuero cabelludo con espuma suave y cremosa."
@@ -131,7 +131,7 @@ PRODUCTOS_INICIALES = [
         "stock": 6,
         "aroma": "Surtido",
         "destacado": False,
-        "imagen": "sales_de_bano_trio.jpg",
+        "imagen": "sales_trio_transparente.png",
         "descripcion": (
             "Set de tres frascos de sales de baño Bio-Renua con distintos aromas botánicos "
             "para una experiencia de cuidado personal consciente."
