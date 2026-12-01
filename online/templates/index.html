@@ -5,7 +5,7 @@
 
 {% block links %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-<link rel="stylesheet" href="{% static 'css/index.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/index.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
@@ -401,18 +401,19 @@
                 ? framesAttr.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
                 : [];
 
-            // Precargar frames si existen
             frames.forEach(function (src) {
                 var preload = new Image();
                 preload.src = src;
             });
 
             var rotY = 0;
+            var velY = 0;
             var frameIndex = 0;
             var arrastrando = false;
             var ultimoX = 0;
             var acumuladoFrames = 0;
             var distanciaTotal = 0;
+            var rafId = null;
 
             function aplicarEstado(activo) {
                 if (frames.length > 1) {
@@ -427,23 +428,42 @@
                         sombra.style.opacity = activo ? '0.9' : '0.75';
                     }
                 } else {
-                    var limitado = Math.max(-35, Math.min(35, rotY));
-                    var desplazamientoX = (limitado / 35) * 6;
                     var escala = activo ? 1.05 : 1;
                     objeto.style.transform =
-                        'perspective(900px) translateX(' + desplazamientoX.toFixed(1) + 'px) rotateY(' + limitado.toFixed(2) + 'deg) scale(' + escala + ')';
+                        'perspective(900px) rotateY(' + rotY.toFixed(2) + 'deg) scale(' + escala + ')';
                     if (sombra) {
-                        var sombraEscalaX = 1 - Math.abs(limitado) / 140;
+                        var rad = (rotY * Math.PI) / 180;
+                        var sombraEscalaX = 0.35 + Math.abs(Math.cos(rad)) * 0.65;
                         sombra.style.transform =
-                            'translateX(calc(-50% + ' + (desplazamientoX * 0.7).toFixed(1) + 'px)) scaleX(' + sombraEscalaX.toFixed(3) + ')';
+                            'translateX(-50%) scaleX(' + sombraEscalaX.toFixed(3) + ')';
                         sombra.style.opacity = activo ? '0.95' : '0.75';
                     }
                 }
             }
 
+            function animarInercia() {
+                if (arrastrando) return;
+                velY *= 0.93;
+                rotY += velY;
+                aplicarEstado(false);
+
+                if (Math.abs(velY) > 0.12) {
+                    rafId = requestAnimationFrame(animarInercia);
+                } else {
+                    velY = 0;
+                    rafId = null;
+                }
+            }
+
             escena.addEventListener('pointerdown', function (e) {
                 if (e.target.closest('.enlace-detalle-360')) return;
+                e.preventDefault();
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
                 arrastrando = true;
+                velY = 0;
                 ultimoX = e.clientX;
                 distanciaTotal = 0;
                 escena.classList.add('arrastrando');
@@ -468,7 +488,8 @@
                         acumuladoFrames -= pasos * pasoPx;
                     }
                 } else {
-                    rotY = Math.max(-35, Math.min(35, rotY + dx * 0.35));
+                    velY = dx * 0.9;
+                    rotY += velY;
                 }
 
                 aplicarEstado(true);
@@ -488,10 +509,11 @@
                     return;
                 }
 
-                if (frames.length <= 1) {
-                    rotY = 0;
+                if (frames.length <= 1 && Math.abs(velY) > 0.2) {
+                    rafId = requestAnimationFrame(animarInercia);
+                } else {
+                    aplicarEstado(false);
                 }
-                aplicarEstado(false);
             }
 
             escena.addEventListener('pointerup', soltar);

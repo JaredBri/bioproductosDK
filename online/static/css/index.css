@@ -175,7 +175,7 @@
     padding: 18px 16px 28px;
     cursor: grab;
     user-select: none;
-    touch-action: pan-y;
+    touch-action: none;
 }
 
 .visor-360-escena.arrastrando {
